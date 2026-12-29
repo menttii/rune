@@ -51,12 +51,14 @@ pub use self::call::Call;
 mod const_value;
 #[doc(hidden)]
 pub use self::const_value::ToConstValue;
+#[cfg(test)]
+pub(crate) use self::const_value::MAX_CONST_DEPTH;
 pub use self::const_value::{
     from_const_value, to_const_value, ConstConstruct, ConstConstructImpl, ConstFields,
     ConstFieldsIter, ConstValue, ConstValueBuf, FromConstValue,
 };
 pub(crate) use self::const_value::{
-    ConstContext, ConstNodeKind, EmptyConstContext, LookupRtti, UnitConstContext, MAX_CONST_DEPTH,
+    ConstContext, ConstNodeKind, EmptyConstContext, LookupRtti, UnitConstContext,
 };
 
 pub mod debug;

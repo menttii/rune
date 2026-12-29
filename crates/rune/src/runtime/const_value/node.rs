@@ -804,26 +804,27 @@ impl ConstBuilder {
         Ok(())
     }
 
-    /// Take what has been built, checking that it is within the limits.
-    ///
-    /// Checking here is what makes the limits hold of *every* constant rather
-    /// than only of the ones built from a value: a host which nests one
-    /// constant inside another in a loop is bounded the same way a script is.
-    pub(crate) fn build(mut self) -> Result<ConstValueBuf, ConstNodesError> {
+    /// Take what has been built, checking that it is within the default limits.
+    pub(crate) fn build(self) -> Result<ConstValueBuf, ConstNodesError> {
+        self.build_with(MAX_CONST_DEPTH, MAX_CONST_SIZE)
+    }
+
+    /// Take what has been built, checking that it is within the given limits.
+    pub(crate) fn build_with(
+        mut self,
+        max_depth: usize,
+        max_size: usize,
+    ) -> Result<ConstValueBuf, ConstNodesError> {
         if self.nodes.is_empty() {
             self.leaf(ConstNodeKind::Inline(Inline::Empty))?;
         }
 
-        if self.nodes.len() > MAX_CONST_SIZE {
-            return Err(ConstNodesError::TooLarge {
-                max: MAX_CONST_SIZE,
-            });
+        if self.nodes.len() > max_size {
+            return Err(ConstNodesError::TooLarge { max: max_size });
         }
 
-        if self.height as usize > MAX_CONST_DEPTH {
-            return Err(ConstNodesError::TooDeep {
-                max: MAX_CONST_DEPTH,
-            });
+        if self.height as usize > max_depth {
+            return Err(ConstNodesError::TooDeep { max: max_depth });
         }
 
         Ok(ConstValueBuf::from_vec(take(&mut self.nodes))?)
